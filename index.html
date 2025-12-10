@@ -33,7 +33,7 @@
     }
     @keyframes pop { 0%{transform:scale(0);} 80%{transform:scale(1.2);} 100%{transform:scale(1);} }
     @keyframes colorChange { 0%{color:#ff0055;}25%{color:#00ff88;}50%{color:#ffdd00;}75%{color:#0055ff;}100%{color:#ff0055;} }
-    .confetti { position:absolute; width:10px; height:10px; top:0; animation: fall 3s linear forwards; }
+    .confetti { position:absolute; width:8px; height:8px; top:0; animation: fall 3s linear forwards; border-radius:50%; }
     @keyframes fall { 0%{transform: translateY(0) rotate(0deg); opacity:1;} 100%{transform: translateY(100vh) rotate(360deg); opacity:0;} }
 
     header { width:100%; padding:18px 6%; background:#ffffff; display:flex; justify-content:space-between; align-items:center;
@@ -78,6 +78,18 @@
     #product-detail button { margin-top:15px; background:#0054ff; color:white; border:none; padding:10px 15px; border-radius:10px; cursor:pointer; }
 
     footer { text-align:center; padding:30px; background:#111; color:white; margin-top:70px; }
+
+    /* Responsive */
+    @media (max-width:768px){
+      header { flex-direction: column; align-items: flex-start; padding:15px; }
+      nav a, #dark-mode-toggle { margin:8px 0; }
+      .hero h2 { font-size:35px; }
+      .hero p { font-size:16px; }
+      .products { grid-template-columns:repeat(auto-fit, minmax(200px,1fr)); gap:15px; }
+      .section { width:95%; margin:40px auto; }
+      #newyear-screen h1 { font-size:40px; }
+      #start-music-btn { font-size:16px; padding:10px 20px; }
+    }
   </style>
 </head>
 <body>
@@ -85,8 +97,7 @@
   <div id="newyear-screen">
     <h1>🎉 Yeni İliniz Mübarək! 🎉</h1>
     <button id="start-music-btn">🎵 Başla</button>
-    <audio id="newyear-music" src="./Yeni_Il_Mahnilari_-_Abba_Happy_New_Year_-_VOL.AZ.mp3
-    "></audio>
+    <audio id="newyear-music" src=""></audio>
   </div>
 
   <header>
@@ -109,9 +120,7 @@
 
   <div class="section" id="products">
     <h3>Ən Çox Satılan Telefonlar</h3>
-    <div class="products" id="product-list">
-      <!-- Məhsullar buraya JS ilə əlavə ediləcək -->
-    </div>
+    <div class="products" id="product-list"></div>
   </div>
 
   <div id="login-modal">
@@ -213,8 +222,9 @@
     confetti.classList.add('confetti');
     confetti.style.background=`hsl(${Math.random()*360},100%,50%)`;
     confetti.style.left=Math.random()*100 + "vw";
-    confetti.style.width=Math.random()*10 + 5 + "px";
-    confetti.style.height=confetti.style.width;
+    let size = Math.random()*6 + 4;
+    confetti.style.width = size + "px";
+    confetti.style.height = size + "px";
     confetti.style.animationDuration=2+Math.random()*2+"s";
     newYearScreen.appendChild(confetti);
     setTimeout(()=>confetti.remove(),3000);
