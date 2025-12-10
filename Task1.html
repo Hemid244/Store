@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="az">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Hemid store</title>
+  <style>
+    * { margin:0; padding:0; box-sizing:border-box; font-family: 'Poppins', sans-serif; }
+    body { background:#f3f4f7; color:#111; overflow-x:hidden; transition: background 0.3s, color 0.3s; }
+
+    body.dark { background:#111; color:white; }
+    body.dark header { background:#222; }
+    body.dark nav a { color:white; }
+    body.dark nav a:hover { color:#00aaff; }
+    body.dark .product { background:#222; box-shadow:0 6px 20px rgba(255,255,255,0.1); }
+    body.dark .product button { background:#00aaff; }
+
+    #newyear-screen {
+      position:fixed; top:0; left:0; width:100%; height:100%;
+      background:linear-gradient(to bottom, #000 0%, #111 100%);
+      display:flex; justify-content:center; align-items:center;
+      flex-direction:column; color:white; z-index:9999; overflow:hidden;
+    }
+    #newyear-screen h1 {
+      font-size:60px;
+      animation: pop 1.5s ease forwards, colorChange 3s infinite;
+      text-align:center; margin-bottom:20px;
+    }
+    #start-music-btn {
+      padding:12px 25px;
+      font-size:18px; border:none; border-radius:10px; cursor:pointer;
+      background:#00aaff; color:white;
+    }
+    @keyframes pop { 0%{transform:scale(0);} 80%{transform:scale(1.2);} 100%{transform:scale(1);} }
+    @keyframes colorChange { 0%{color:#ff0055;}25%{color:#00ff88;}50%{color:#ffdd00;}75%{color:#0055ff;}100%{color:#ff0055;} }
+    .confetti { position:absolute; width:10px; height:10px; top:0; animation: fall 3s linear forwards; }
+    @keyframes fall { 0%{transform: translateY(0) rotate(0deg); opacity:1;} 100%{transform: translateY(100vh) rotate(360deg); opacity:0;} }
+
+    header { width:100%; padding:18px 6%; background:#ffffff; display:flex; justify-content:space-between; align-items:center;
+      position:sticky; top:0; z-index:20; box-shadow:0 4px 20px rgba(0,0,0,0.08);}
+    header h1 { font-size:30px; font-weight:800; color:#0054ff; }
+    nav a { margin-left:20px; text-decoration:none; color:#222; font-weight:600; transition:.2s; }
+    nav a:hover { color:#0054ff; }
+    #dark-mode-toggle { margin-left:20px; cursor:pointer; font-weight:600; }
+
+    .hero { width:100%; height:70vh; background:url('https://images.unsplash.com/photo-1511707171634-5f897ff02aa9?w=1600') center/cover;
+      display:flex; justify-content:center; align-items:center; text-align:center; color:white; text-shadow:0 5px 15px rgba(0,0,0,0.6);}
+    .hero h2 { font-size:55px; font-weight:900; }
+    .hero p { max-width:550px; margin:15px auto; font-size:18px; }
+
+    .section { width:90%; margin:60px auto; }
+    .section h3 { font-size:32px; font-weight:800; margin-bottom:20px; border-left:6px solid #0054ff; padding-left:18px; }
+
+    .products { display:grid; grid-template-columns:repeat(auto-fit, minmax(250px,1fr)); gap:25px; }
+    .product { background:white; border-radius:15px; overflow:hidden; box-shadow:0 6px 20px rgba(0,0,0,0.1); transition:0.3s; cursor:pointer; }
+    .product:hover { transform:translateY(-8px); }
+    .product img { width:100%; background:#eef1f5; }
+    .product div { padding:18px; }
+    .product h4 { font-size:20px; }
+    .product p { margin:10px 0; }
+    .product button { width:100%; padding:10px; background:#0054ff; border:none; border-radius:10px; color:white; cursor:pointer; font-size:16px; transition:.3s; }
+
+    #cart-count { background:#ff0000; color:white; padding:3px 8px; border-radius:50%; font-size:14px; margin-left:8px; }
+
+    #login-modal { position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.6); display:flex; justify-content:center; align-items:center; display:none; z-index:9998; }
+    #login-modal .login-box { background:white; padding:30px; border-radius:15px; width:350px; }
+    #login-modal input { width:100%; padding:10px; margin:10px 0; border-radius:8px; border:1px solid #ccc; }
+    #login-modal button { width:100%; padding:10px; background:#0054ff; border:none; color:white; border-radius:8px; cursor:pointer; }
+
+    #admin-panel { display:none; background:#f3f4f7; padding:30px; width:90%; margin:30px auto; border-radius:15px; box-shadow:0 6px 20px rgba(0,0,0,0.1); }
+    #admin-panel h3 { margin-bottom:15px; }
+    #admin-panel input, #admin-panel button { margin:5px 0; padding:8px; border-radius:5px; border:1px solid #ccc; }
+    #admin-panel button { background:#0054ff; color:white; border:none; cursor:pointer; }
+
+    #product-detail { display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.8); justify-content:center; align-items:center; z-index:9997; }
+    #product-detail .detail-box { background:white; padding:30px; border-radius:15px; max-width:600px; width:90%; text-align:center; }
+    #product-detail img { width:100%; border-radius:10px; }
+    #product-detail button { margin-top:15px; background:#0054ff; color:white; border:none; padding:10px 15px; border-radius:10px; cursor:pointer; }
+
+    footer { text-align:center; padding:30px; background:#111; color:white; margin-top:70px; }
+  </style>
+</head>
+<body>
+
+  <div id="newyear-screen">
+    <h1>🎉 Yeni İliniz Mübarək! 🎉</h1>
+    <button id="start-music-btn">🎵 Başla</button>
+    <audio id="newyear-music" src="./Yeni_Il_Mahnilari_-_Abba_Happy_New_Year_-_VOL.AZ.mp3
+    "></audio>
+  </div>
+
+  <header>
+    <h1>Hemid store</h1>
+    <nav>
+      <a href="#home">Ana Səhifə</a>
+      <a href="#products">Məhsullar</a>
+      <a href="#cart">Səbət <span id='cart-count'>0</span></a>
+      <a id="login-btn" style="cursor:pointer;">Login</a>
+      <span id="dark-mode-toggle">Dark Mode</span>
+    </nav>
+  </header>
+
+  <div class="hero" id="home">
+    <div>
+      <h2>Yeni Nəsil Telefon Mağazası</h2>
+      <p>Orijinal məhsullar, ən yaxşı qiymətlər və yüksək keyfiyyətli xidmət.</p>
+    </div>
+  </div>
+
+  <div class="section" id="products">
+    <h3>Ən Çox Satılan Telefonlar</h3>
+    <div class="products" id="product-list">
+      <!-- Məhsullar buraya JS ilə əlavə ediləcək -->
+    </div>
+  </div>
+
+  <div id="login-modal">
+    <div class="login-box">
+      <h3>Admin Login</h3>
+      <input type="text" id="username" placeholder="İstifadəçi adı" />
+      <input type="password" id="password" placeholder="Şifrə" />
+      <button onclick="login()">Daxil ol</button>
+    </div>
+  </div>
+
+  <div id="admin-panel">
+    <h3>Admin Panel</h3>
+    <input type="text" id="new-product-name" placeholder="Məhsul adı">
+    <input type="text" id="new-product-price" placeholder="Qiymət">
+    <input type="text" id="new-product-img" placeholder="Şəkil URL">
+    <button onclick="addProduct()">Məhsulu Əlavə Et</button>
+  </div>
+
+  <div id="product-detail" onclick="hideDetail()">
+    <div class="detail-box" onclick="event.stopPropagation()">
+      <h3 id="detail-name"></h3>
+      <img id="detail-img" />
+      <p id="detail-price"></p>
+      <button onclick="hideDetail()">Bağla</button>
+    </div>
+  </div>
+
+  <footer id="contact">
+    © 2025 Hemid store — Bütün hüquqlar qorunur
+  </footer>
+
+<script>
+  let cart = 0;
+
+  function addToCart(product){
+    cart++;
+    document.getElementById('cart-count').innerText = cart;
+    alert(product + " səbətə əlavə edildi!");
+  }
+
+  const darkModeBtn = document.getElementById('dark-mode-toggle');
+  darkModeBtn.addEventListener('click', () => document.body.classList.toggle('dark'));
+
+  const loginModal = document.getElementById('login-modal');
+  const loginBtn = document.getElementById('login-btn');
+  loginBtn.addEventListener('click', () => loginModal.style.display='flex');
+
+  function login(){
+    const username = document.getElementById('username').value;
+    const password = document.getElementById('password').value;
+    if(username==="admin" && password==="1234"){
+      alert("Daxil oldunuz!");
+      loginModal.style.display='none';
+      document.getElementById('admin-panel').style.display='block';
+    } else { alert("İstifadəçi adı və ya şifrə səhvdir!"); }
+  }
+
+  function addProduct(){
+    const name=document.getElementById('new-product-name').value;
+    const price=document.getElementById('new-product-price').value;
+    const img=document.getElementById('new-product-img').value;
+
+    if(name && price && img){
+      const div=document.createElement('div');
+      div.classList.add('product');
+      div.onclick=()=>showDetail(name, price, img);
+      div.innerHTML=`
+        <img src="${img}" />
+        <div>
+          <h4>${name}</h4>
+          <p>Qiymət: ${price}</p>
+          <button onclick="addToCart('${name}'); event.stopPropagation();">Səbətə At</button>
+        </div>`;
+      document.getElementById('product-list').appendChild(div);
+      document.getElementById('new-product-name').value='';
+      document.getElementById('new-product-price').value='';
+      document.getElementById('new-product-img').value='';
+    } else { alert("Bütün sahələri doldurun!"); }
+  }
+
+  function showDetail(name, price, img){
+    document.getElementById('product-detail').style.display='flex';
+    document.getElementById('detail-name').innerText=name;
+    document.getElementById('detail-price').innerText="Qiymət: "+price;
+    document.getElementById('detail-img').src=img;
+  }
+  function hideDetail(){ document.getElementById('product-detail').style.display='none'; }
+
+  const newYearScreen=document.getElementById('newyear-screen');
+  const music=document.getElementById('newyear-music');
+  const startBtn=document.getElementById('start-music-btn');
+  startBtn.addEventListener('click', ()=>{
+    music.play(); newYearScreen.style.display='none';
+  });
+
+  function createConfetti(){
+    const confetti=document.createElement('div');
+    confetti.classList.add('confetti');
+    confetti.style.background=`hsl(${Math.random()*360},100%,50%)`;
+    confetti.style.left=Math.random()*100 + "vw";
+    confetti.style.width=Math.random()*10 + 5 + "px";
+    confetti.style.height=confetti.style.width;
+    confetti.style.animationDuration=2+Math.random()*2+"s";
+    newYearScreen.appendChild(confetti);
+    setTimeout(()=>confetti.remove(),3000);
+  }
+  const confettiInterval=setInterval(createConfetti,100);
+  setTimeout(()=>clearInterval(confettiInterval),4000);
+
+  // Əvvəlcədən bir neçə nümunə məhsul
+  const initialProducts=[
+    {name:'iPhone 17 Pro Max', price:'3250 AZN', img:'https://images.unsplash.com/photo-1592899677977-9c10ca588bbd?w=800'},
+    {name:'iPhone 14 Pro', price:'2150 AZN', img:'https://images.unsplash.com/photo-1592899677977-9c10ca588bbd?w=800'},
+    {name:'Samsung S23 Ultra', price:'1800 AZN', img:'https://images.unsplash.com/photo-1603791452906-bb18e182d602?w=800'},
+    {name:'Xiaomi 13 Pro', price:'1350 AZN', img:'https://images.unsplash.com/photo-1610945265064-0e34c2d4306f?w=800'}
+  ];
+
+  initialProducts.forEach(p=>{
+    const div=document.createElement('div');
+    div.classList.add('product');
+    div.onclick=()=>showDetail(p.name,p.price,p.img);
+    div.innerHTML=`
+      <img src="${p.img}" />
+      <div>
+        <h4>${p.name}</h4>
+        <p>Qiymət: ${p.price}</p>
+        <button onclick="addToCart('${p.name}'); event.stopPropagation();">Səbətə At</button>
+      </div>`;
+    document.getElementById('product-list').appendChild(div);
+  });
+</script>
+</body>
+</html>
